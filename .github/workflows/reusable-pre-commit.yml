@@ -28,6 +28,7 @@ on:
 
 jobs:
   pre-commit:
+    timeout-minutes: 15
     name: Pre-commit
     runs-on: ${{ inputs.runs-on }}
     steps:
