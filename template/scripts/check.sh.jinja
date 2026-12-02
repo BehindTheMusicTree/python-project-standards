@@ -5,6 +5,6 @@ cd "$(dirname "$0")/.."
 command -v uv >/dev/null || { echo 'uv is required: https://docs.astral.sh/uv/' >&2; exit 1; }
 [ -f uv.lock ] || { echo 'uv.lock is missing: run `uv lock` and commit it' >&2; exit 1; }
 uv sync --frozen{% if uv_sync_args %} {{ uv_sync_args }}{% endif %}
-uv run --frozen python -c 'import pre_commit' 2>/dev/null || { echo 'pre-commit is not a project dependency: add it to [dependency-groups] dev' >&2; exit 1; }
+uv run --frozen python -c 'import pre_commit' || { echo 'check failed: if the error above is ModuleNotFoundError, add pre-commit to [dependency-groups] dev' >&2; exit 1; }
 uv run --frozen python -m pre_commit run --all-files
 uv run --frozen python -m pytest
