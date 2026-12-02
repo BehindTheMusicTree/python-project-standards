@@ -45,7 +45,7 @@ A repo that already has its own `scripts/check.sh` or `.github/workflows/ci.yml`
 For a repo without `.copier-answers.yml`, `scripts/check.sh` only passes once the repo satisfies this contract:
 
 - `pre-commit`, `ruff`, `mypy`, `pytest` and `pytest-cov` are in `[dependency-groups] dev`. `check.sh` runs them with `python -m` inside the uv environment, so a globally installed binary never satisfies it, and it stops with a hint when `pre-commit` is missing.
-- `pyproject.toml` has `[tool.ruff] extend = "baselines/ruff.toml"` without its own `line-length` or `select`, and the `[tool.mypy]`, `[tool.coverage.run]` and `[tool.pytest.ini_options]` sections of [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja), including `files`, the coverage `source` (your package directories) and the coverage `addopts`.
+- `pyproject.toml` has `[tool.ruff] extend = "baselines/ruff.toml"` without its own `line-length` or `select`, and the `[tool.mypy]`, `[tool.coverage.run]`, `[tool.coverage.report]` and `[tool.pytest.ini_options]` sections of [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja), including `files`, the coverage `source` (a single root, see the comment there) and the coverage `addopts`.
 - Existing lint and test workflows are removed, or reduced to jobs `ci.yml` does not cover.
 
 ## 2. Install and validate
@@ -79,9 +79,9 @@ v6 replaces `lint.yml`, `test.yml` and this repository's `reusable-pre-commit.ym
 1. Note what `.github/workflows/lint.yml` and `test.yml` do locally. `copier update` **deletes both, including local edits**, without a conflict.
 2. Run `copier update`, then port those local needs into `ci.yml` (see [Repo-specific needs](reusable-workflows.md#repo-specific-needs)). Replace `services:` containers with testcontainers.
 3. Delete any other workflow calling `reusable-pre-commit.yml` or duplicating the lint and test jobs.
-4. `pyproject.toml` is not updated by Copier: add `[tool.mypy] files = ["."]` (or your paths), the coverage `addopts` (`--cov --cov-branch --cov-report=xml:coverage.xml`), `[tool.coverage.run] source` listing your package directories (without it, files no test imports are not measured) and `pytest-cov` in the dev group.
+4. `pyproject.toml` is not updated by Copier: add `[tool.mypy] files = ["."]` (or your paths), the coverage `addopts` (`--cov --cov-branch --cov-report=xml:coverage.xml`), `[tool.coverage.run] source` set to a single root holding your packages (`src`, or `.` with `omit = [".venv/*", "tests/*"]` plus any tooling directory; without it, files no test imports are not measured), `[tool.coverage.report] include_namespace_packages = true` and `pytest-cov` in the dev group. Do not list several roots: `coverage.yml` merges same-named files across them.
 5. In `.pre-commit-config.yaml`, keep the local ruff and mypy hooks; their versions now come from `uv.lock`.
-6. Check that `uv.lock` is current, then run `bash scripts/check.sh`. Tests now run with `python -P`, which keeps the repository root off `sys.path`: if imports fail with `ModuleNotFoundError`, make the package installable (`[build-system]`), or declare the needed directories in `[tool.pytest.ini_options] pythonpath`.
+6. Check that `uv.lock` is current, then run `bash scripts/check.sh`. Tests now run with `python -P`, which keeps the repository root off `sys.path`: if imports fail with `ModuleNotFoundError`, install the package (a `src/` layout with `[build-system]`), or declare the needed directories in `[tool.pytest.ini_options] pythonpath` (the simpler fix for a flat layout).
 7. Update the required status checks: `lint / check` replaces the former lint context and `Tests success` the test contexts (see [Required status checks](reusable-workflows.md#required-status-checks)).
 
 Coverage now applies the organization standard of `coverage.yml` to the pull request.
