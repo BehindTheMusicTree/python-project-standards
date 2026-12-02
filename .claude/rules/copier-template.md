@@ -10,7 +10,7 @@ These files are **rendered into consumer repositories** by `copier copy` and mer
 
 ## `copier.yml`
 
-- `_skip_if_exists` lists **bootstrap-only** files (`pyproject.toml`, agent guidance); everything else under `template/` is updated on `copier update`. `_skip_if_exists` only protects files that exist: a file a consumer deletes is re-created on update, so optional files use a question-gated filename (`agent_guidance`). A file removed from the template is deleted from consumers, local edits included.
+- `_skip_if_exists` lists **bootstrap-only** files (`pyproject.toml`, agent guidance); everything else under `template/` is updated on `copier update`. `_skip_if_exists` only protects files that exist: a file a consumer deletes is re-created on update, so optional files use a question-gated filename (`agent_guidance`). The starter `src/` package and `tests/` are created by a `_tasks` entry gated on `_copier_operation == 'copy'`, never as template files, so `copier update` cannot add them to existing consumers; the task skips a repo that already has a Python package. A file removed from the template is deleted from consumers, local edits included.
 - Renaming or removing a question is **breaking** for existing `.copier-answers.yml` files; document it in **`CHANGELOG.md`** and **`docs/migration-guide.md`**.
 
 ## `template/baselines/ruff.toml`

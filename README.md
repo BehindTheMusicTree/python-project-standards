@@ -42,7 +42,7 @@ Portable agent guidance is an optional Copier bootstrap; see [development guidan
 
 ## Repository Layout
 
-- `copier.yml` + `template/`: **[Copier](https://copier.readthedocs.io/)** template rendered into consumer repos — `.pre-commit-config.yaml`, `baselines/ruff.toml`, `scripts/check.sh`, `.github/workflows/ci.yml` (updated by `copier update`), plus a bootstrap-only `pyproject.toml`.
+- `copier.yml` + `template/`: **[Copier](https://copier.readthedocs.io/)** template rendered into consumer repos — `.pre-commit-config.yaml`, `baselines/ruff.toml`, `scripts/check.sh`, `.github/workflows/ci.yml` (updated by `copier update`), plus a bootstrap-only `pyproject.toml`; `copier copy` (with `--trust`) also creates missing `src/<package>/` and `tests/` starters.
 - `docs/`: **[development.md](docs/development.md)** (hub), migration guide, versioning, CI contract, and style notes (e.g. [`string-enums.md`](docs/string-enums.md)).
 - `scripts/tests/`: repository checks, including the read-only sync between **`STANDARDS_VERSION`** and every pin carrying the Release Please version marker (see [docs/versioning.md](docs/versioning.md)).
 
@@ -63,7 +63,7 @@ Portable agent guidance is an optional Copier bootstrap; see [development guidan
 
 ```bash
 uv tool install copier==9.18.2
-copier copy gh:BehindTheMusicTree/python-project-standards /path/to/repo   # new repo
+copier copy --trust gh:BehindTheMusicTree/python-project-standards /path/to/repo   # new repo
 copier update                                                             # later, from the repo root
 uv lock && bash scripts/check.sh                                          # new repo: lock once, then validate
 ```
