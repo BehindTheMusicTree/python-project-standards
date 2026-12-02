@@ -4,6 +4,13 @@ All notable changes to this standards repository will be documented in this file
 
 Release Please generates versioned entries from conventional PR titles; earlier entries were written by hand.
 
+## [6.0.1](https://github.com/BehindTheMusicTree/python-project-standards/compare/v6.0.0...v6.0.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **template:** ship a src-layout starter package and smoke test ([#37](https://github.com/BehindTheMusicTree/python-project-standards/issues/37)) ([6c32598](https://github.com/BehindTheMusicTree/python-project-standards/commit/6c3259801d143260b22b6ad8e06fe9f9f751aac7))
+
 ## [6.0.0](https://github.com/BehindTheMusicTree/python-project-standards/compare/v5.3.1...v6.0.0) (2026-12-02)
 
 
