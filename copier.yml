@@ -1,4 +1,16 @@
 _subdirectory: template
+# Starter package and smoke test: created on `copier copy` only, and only in a repo with no
+# Python package yet (an `--overwrite` adoption keeps its own layout). Template files would be
+# added by `copier update`, which must not touch a consumer's layout.
+_tasks:
+  - when: "{{ _copier_operation == 'copy' }}"
+    command: |
+      if find . \( -name .git -o -name .venv -o -name node_modules \) -prune -o -name __init__.py -not -path './tests/*' -print -quit | grep -q .; then exit 0; fi
+      mkdir -p "src/{{ package_module }}" tests
+      [ -e "src/{{ package_module }}/__init__.py" ] || printf '"""%s."""\n' '{{ package_name }}' > "src/{{ package_module }}/__init__.py"
+      [ -e "src/{{ package_module }}/py.typed" ] || : > "src/{{ package_module }}/py.typed"
+      [ -e tests/test_import.py ] || printf 'import {{ package_module }}\n\n\ndef test_package_is_importable() -> None:\n    assert {{ package_module }}.__doc__\n' > tests/test_import.py
+
 _skip_if_exists:
   - pyproject.toml
   - AGENTS.md
@@ -8,6 +20,17 @@ _skip_if_exists:
 package_name:
   type: str
   help: Distribution name for pyproject.toml
+  validator: >-
+    {% if not package_name | regex_search('^[A-Za-z_][A-Za-z0-9._-]*$') %}
+    Must start with a letter or underscore and contain only letters, digits, ".", "-" and "_"
+    {% elif (package_name | lower | replace('-', '_') | replace('.', '_')) in ['false', 'none', 'true', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield'] %}
+    Must not be a Python keyword once lowercased
+    {% endif %}
+
+package_module:
+  type: str
+  when: false
+  default: "{{ package_name | lower | replace('-', '_') | replace('.', '_') }}"
 
 agent_guidance:
   type: bool

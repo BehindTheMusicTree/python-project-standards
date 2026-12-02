@@ -6,9 +6,10 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/source"
 cp "$root/copier.yml" "$tmp/source/"
 cp -R "$root/template" "$tmp/source/"
-copier copy --defaults --data package_name=demo "$tmp/source" "$tmp/default" >/dev/null
+copier copy --defaults --trust --data package_name=demo "$tmp/source" "$tmp/default" >/dev/null
 [[ ! -e "$tmp/default/AGENTS.md" ]]
 [[ -x "$tmp/default/scripts/check.sh" ]]
+[[ -f "$tmp/default/src/demo/__init__.py" && -f "$tmp/default/tests/test_import.py" ]]
 grep -qx 'uv sync --frozen' "$tmp/default/scripts/check.sh"
 actionlint "$tmp/default/.github/workflows/ci.yml"
 # A stub uv records the calls; it fails the pre-commit import only when asked to.
@@ -41,12 +42,12 @@ for args in other '' 'lint test'; do
 done
 # A global pre-commit binary must not stand in for the missing venv module.
 if NO_PRE_COMMIT=1 check lint; then exit 1; fi
-copier copy --defaults --data package_name=demo --data 'uv_sync_args=--extra processing' "$tmp/source" "$tmp/extra" >/dev/null
+copier copy --defaults --trust --data package_name=demo --data 'uv_sync_args=--extra processing' "$tmp/source" "$tmp/extra" >/dev/null
 [[ -x "$tmp/extra/scripts/check.sh" ]]
 actionlint "$tmp/extra/.github/workflows/ci.yml"
 [[ "$(grep -c 'uv-sync-args: "--extra processing"' "$tmp/extra/.github/workflows/ci.yml")" == 2 ]]
 grep -qx 'uv sync --frozen --extra processing' "$tmp/extra/scripts/check.sh"
-copier copy --defaults --data package_name=demo --data agent_guidance=true "$tmp/source" "$tmp/enabled" >/dev/null
+copier copy --defaults --trust --data package_name=demo --data agent_guidance=true "$tmp/source" "$tmp/enabled" >/dev/null
 [[ -f "$tmp/enabled/AGENTS.md" && -f "$tmp/enabled/CLAUDE.md" ]]
 python3 "$1" "$tmp/enabled"
 actionlint "$tmp/enabled/.github/workflows/agent-drift.yml"
@@ -54,7 +55,7 @@ mkdir -p "$tmp/existing/.github/workflows"
 printf 'existing agents\n' > "$tmp/existing/AGENTS.md"
 printf 'existing claude\n' > "$tmp/existing/CLAUDE.md"
 printf 'existing workflow\n' > "$tmp/existing/.github/workflows/agent-drift.yml"
-copier copy --defaults --overwrite --data package_name=demo --data agent_guidance=true "$tmp/source" "$tmp/existing" >/dev/null
+copier copy --defaults --trust --overwrite --data package_name=demo --data agent_guidance=true "$tmp/source" "$tmp/existing" >/dev/null
 [[ "$(cat "$tmp/existing/AGENTS.md")" == 'existing agents' ]]
 [[ "$(cat "$tmp/existing/CLAUDE.md")" == 'existing claude' ]]
 [[ "$(cat "$tmp/existing/.github/workflows/agent-drift.yml")" == 'existing workflow' ]]

@@ -24,7 +24,7 @@ Use this guide to adopt the baseline in an existing repository.
 Install Copier with an exact pin (for example `uv tool install copier==9.18.2`), then from the repository root:
 
 ```bash
-copier copy --vcs-ref v6.0.0 gh:BehindTheMusicTree/python-project-standards . --overwrite # x-release-please-version
+copier copy --trust --vcs-ref v6.0.0 gh:BehindTheMusicTree/python-project-standards . --overwrite # x-release-please-version
 git add -p   # keep repo-specific hooks and settings the template overwrote
 ```
 
@@ -34,7 +34,7 @@ Questions (`copier.yml`):
 - **`agent_guidance`** — see [Optional agent guidance](#optional-agent-guidance).
 - **`uv_sync_args`** — extra `uv sync` arguments for `scripts/check.sh` and `ci.yml` (for example `--extra processing`).
 
-`pyproject.toml` is **bootstrap-only** (`_skip_if_exists`): rendered for new repos, never touched in existing ones. Move dev tools into `[dependency-groups] dev` (PEP 735) and merge relevant sections from [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja) by hand (metadata, dependencies, **`[tool.mypy]`**, pytest).
+`pyproject.toml` is **bootstrap-only** (`_skip_if_exists`): rendered for new repos, never touched in existing ones. `copier copy` also runs a copy-only task (so it needs `--trust`; `copier update` never runs it) that creates a `src/<package>/` placeholder with `py.typed` and `tests/test_import.py` when the repo has no Python package yet (an `--overwrite` adoption of an existing project is left alone), so `check.sh` passes on a fresh render. The module name is `package_name` lowercased with hyphens and dots turned into `_`; `package_name` must start with a letter or underscore. `pyproject.toml` declares `[tool.setuptools.packages.find] where = ["src"]` so the package builds. Move dev tools into `[dependency-groups] dev` (PEP 735) and merge relevant sections from [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja) by hand (metadata, dependencies, **`[tool.mypy]`**, pytest).
 
 Commit **`.copier-answers.yml`**: it records the adopted release (`_commit`) and answers so later updates know what to merge.
 
