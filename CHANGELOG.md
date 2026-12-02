@@ -4,6 +4,17 @@ All notable changes to this standards repository will be documented in this file
 
 Release Please generates versioned entries from conventional PR titles; earlier entries were written by hand.
 
+## [6.0.0](https://github.com/BehindTheMusicTree/python-project-standards/compare/v5.3.1...v6.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **template:** replace lint and test workflows with a single ci.yml ([#35](https://github.com/BehindTheMusicTree/python-project-standards/issues/35))
+
+### Features
+
+* **template:** replace lint and test workflows with a single ci.yml ([#35](https://github.com/BehindTheMusicTree/python-project-standards/issues/35)) ([e72aa79](https://github.com/BehindTheMusicTree/python-project-standards/commit/e72aa7987e95d43e28fa7d944d6db87988ecb79a))
+
 ## [5.3.1](https://github.com/BehindTheMusicTree/python-project-standards/compare/v5.3.0...v5.3.1) (2026-12-02)
 
 
