@@ -32,6 +32,10 @@ strict_equality = true
 disallow_untyped_defs = true
 no_implicit_optional = true
 
+[tool.coverage.run]
+# Measures every source file, imported or not; set it to your package directories if not using src/.
+source = ["src"]
+
 [tool.pytest.ini_options]
 addopts = "-q --cov --cov-branch --cov-report=xml:coverage.xml"
 testpaths = ["tests"]

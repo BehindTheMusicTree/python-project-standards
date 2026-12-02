@@ -12,7 +12,7 @@ This document is the **entry point** for cross-repository Python standards maint
 ## What lives in python-project-standards
 
 - **Repository overview** — purpose, adoption tiers (library vs service/API), quick start: [README](../README.md).
-- **Adopting the baseline in an existing repo** — Copier template vs callable workflows, `copier copy` / `copier update`: [migration-guide.md](migration-guide.md).
+- **Adopting the baseline in an existing repo** — the Copier template, `copier copy` / `copier update`, version migrations: [migration-guide.md](migration-guide.md).
 - **Versioning and releases** — SemVer tags, pinning `@v…` vs SHA, consumer bumps: [versioning.md](versioning.md).
 - **CI contract** — `scripts/check.sh`, the managed `ci.yml` and the reusable workflows it calls: [reusable-workflows.md](reusable-workflows.md).
 
