@@ -24,3 +24,8 @@ agent_guidance:
   type: bool
   default: false
   help: Add starter agent guidance and a pinned agent drift workflow (existing files are preserved)
+
+uv_sync_args:
+  type: str
+  default: ""
+  help: Extra arguments for `uv sync` in scripts/check.sh (for example `--extra processing`)
