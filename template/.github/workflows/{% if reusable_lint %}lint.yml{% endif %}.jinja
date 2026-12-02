@@ -14,4 +14,4 @@ jobs:
         python -m pip install --upgrade pip uv
         uv sync --frozen{% if uv_sync_args %} {{ uv_sync_args }}{% endif %}
 
-      pre-commit-command: uv run --frozen pre-commit run --all-files
+      pre-commit-command: uv run --frozen python -m pre_commit run --all-files
