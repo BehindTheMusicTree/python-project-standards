@@ -1,4 +1,4 @@
-# Copy-paste starter. Extend with strategy.matrix, coverage, or service containers as needed.
+# Copy-paste starter: runs the shared validation contract. Extend with strategy.matrix or service containers as needed.
 name: Test
 
 on:
@@ -8,19 +8,12 @@ on:
 
 jobs:
   tests:
-    name: Pytest
+    name: Validate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5.0.1
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
 
-      - name: Install dev dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-
-      - name: Run tests
-        run: pytest -q
+      - name: Validate
+        run: bash scripts/check.sh

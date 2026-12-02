@@ -9,3 +9,9 @@ on:
 jobs:
   lint:
     uses: BehindTheMusicTree/python-project-standards/.github/workflows/reusable-pre-commit.yml@v5.2.1{# x-release-please-version #}
+    with:
+      install-command: |
+        python -m pip install --upgrade pip uv
+        uv sync --frozen{% if uv_sync_args %} {{ uv_sync_args }}{% endif %}
+
+      pre-commit-command: uv run --frozen pre-commit run --all-files
