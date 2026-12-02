@@ -44,6 +44,16 @@ Commit **`.copier-answers.yml`**: it records the adopted release (`_commit`) and
 
 A repo that already has its own `scripts/check.sh` gets a Copier conflict on the first update: reconcile it with the template version.
 
+### First-adoption checklist
+
+For a repo without `.copier-answers.yml`, `scripts/check.sh` only passes once the repo satisfies this contract:
+
+- `pre-commit`, `ruff`, `mypy` and `pytest` are in `[dependency-groups] dev`. `check.sh` runs them with `python -m` inside the uv environment, so a globally installed binary never satisfies it, and it stops with a hint when `pre-commit` is missing.
+- `pyproject.toml` has `[tool.ruff] extend = "baselines/ruff.toml"` without its own `line-length` or `select`, and a `[tool.mypy]` section copied from [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja).
+- The ruff and mypy versions in `.pre-commit-config.yaml` match the ones in `uv.lock`.
+- `reusable_lint: false` when CI already runs `bash scripts/check.sh`, so the template does not add a second lint job.
+- `test_workflow: false` when tests run in another workflow. Do not rerun pytest in a separate job without a reason, because `check.sh` already runs it.
+
 ## 2. Install and validate
 
 ```bash

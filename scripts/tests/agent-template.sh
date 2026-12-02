@@ -10,6 +10,9 @@ copier copy --defaults --data package_name=demo "$tmp/source" "$tmp/default" >/d
 [[ ! -e "$tmp/default/AGENTS.md" ]]
 [[ -x "$tmp/default/scripts/check.sh" ]]
 grep -qx 'uv sync --frozen' "$tmp/default/scripts/check.sh"
+grep -qx "uv run --frozen python -m pre_commit run --all-files" "$tmp/default/scripts/check.sh"
+grep -qx "uv run --frozen python -m pytest" "$tmp/default/scripts/check.sh"
+grep -q "import pre_commit" "$tmp/default/scripts/check.sh"
 copier copy --defaults --data package_name=demo --data 'uv_sync_args=--extra processing' "$tmp/source" "$tmp/extra" >/dev/null
 [[ -x "$tmp/extra/scripts/check.sh" ]]
 actionlint "$tmp/extra/.github/workflows/test.yml" "$tmp/extra/.github/workflows/lint.yml"
