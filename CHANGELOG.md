@@ -4,6 +4,13 @@ All notable changes to this standards repository will be documented in this file
 
 Release Please generates versioned entries from conventional PR titles; earlier entries were written by hand.
 
+## [5.3.0](https://github.com/BehindTheMusicTree/python-project-standards/compare/v5.2.1...v5.3.0) (2026-12-02)
+
+
+### Features
+
+* **template:** add uv validation contract via scripts/check.sh ([#28](https://github.com/BehindTheMusicTree/python-project-standards/issues/28)) ([99bb393](https://github.com/BehindTheMusicTree/python-project-standards/commit/99bb39309a09c65973b8fd2e47eb7174759ffcae))
+
 ## [5.2.1] - 2026-11-25
 
 ### Changed
