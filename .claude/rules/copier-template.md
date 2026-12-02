@@ -10,7 +10,7 @@ These files are **rendered into consumer repositories** by `copier copy` and mer
 
 ## `copier.yml`
 
-- `_skip_if_exists` lists **bootstrap-only** files (`pyproject.toml`, `.github/workflows/test.yml`); everything else under `template/` is updated on `copier update`. `_skip_if_exists` only protects files that exist: a file a consumer deletes is re-created on update, so optional files use a question-gated filename (`reusable_lint`, `test_workflow`).
+- `_skip_if_exists` lists **bootstrap-only** files (`pyproject.toml`, agent guidance); everything else under `template/` is updated on `copier update`. `_skip_if_exists` only protects files that exist: a file a consumer deletes is re-created on update, so optional files use a question-gated filename (`agent_guidance`). A file removed from the template is deleted from consumers, local edits included.
 - Renaming or removing a question is **breaking** for existing `.copier-answers.yml` files; document it in **`CHANGELOG.md`** and **`docs/migration-guide.md`**.
 
 ## `template/baselines/ruff.toml`
@@ -25,9 +25,9 @@ These files are **rendered into consumer repositories** by `copier copy` and mer
 
 ## `template/.pre-commit-config.yaml`
 
-- Hook **`rev:`** values should match the versions pinned in **`template/pyproject.toml.jinja`** where applicable (ruff, mypy, pre-commit).
+- Ruff and mypy are **local hooks** run with `uv run --frozen python -m`, so their versions come from the consumer's `uv.lock`; do not reintroduce mirrored `rev:` pins. Remote hooks keep a pinned **`rev:`**.
 - **`fail_fast: true`** is intentional baseline behavior unless policy changes.
 
 ## `template/.github/workflows/`
 
-See **`.agents/rules/github-actions.md`** for reusable vs template caller expectations and pinning.
+See **`.agents/rules/github-actions.md`** for the managed caller workflow and its pins.

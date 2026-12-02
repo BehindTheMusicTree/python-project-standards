@@ -12,7 +12,8 @@ Organization-wide baseline standards for Python repositories: pinned tooling, pr
 - [Design Principles](#design-principles)
 - [Quick Start (Consumer Repo)](#quick-start-consumer-repo)
 - [Adoption tiers](#adoption-tiers)
-- [Reusable GitHub Actions](#reusable-github-actions)
+- [CI contract](#ci-contract)
+- [Releases](#releases)
 - [Status](#status)
 
 ## Purpose
@@ -33,16 +34,16 @@ Portable agent guidance is an optional Copier bootstrap; see [development guidan
 ## What Is Standardized
 
 - Shared policy and doc index in **[docs/development.md](docs/development.md)** (includes links to style pages under `docs/`);
-- `pyproject.toml` tooling sections (`ruff` via **`baselines/ruff.toml`** + thin overlay, strict **`mypy`** keys, `pytest`, **`pytest-cov`** in template dev extras for `pytest --cov=…`);
-- `.pre-commit-config.yaml` with pinned hook revisions;
-- CI workflow baseline: **Tier A** `lint.yml` delegates to org **`reusable-pre-commit.yml`** (pin `@v…`); tests live in the consumer repo (start from **`template/.github/workflows/test.yml`**);
+- `pyproject.toml` tooling sections (`ruff` via **`baselines/ruff.toml`** + thin overlay, strict **`mypy`** keys, `pytest` with branch coverage through **`pytest-cov`**);
+- `.pre-commit-config.yaml`: ruff and mypy run from `uv.lock` as local hooks, other hooks pin their revisions;
+- `scripts/check.sh [lint|test]`, the single validation entry point, locally and in CI;
+- `.github/workflows/ci.yml`, calling the reusable workflows of [github-workflows](https://github.com/BehindTheMusicTree/github-workflows);
 - migration and versioning guidance.
 
 ## Repository Layout
 
-- `copier.yml` + `template/`: **[Copier](https://copier.readthedocs.io/)** template rendered into consumer repos — `.pre-commit-config.yaml`, `baselines/ruff.toml`, optional `.github/workflows/lint.yml` (updated by `copier update`), plus bootstrap-only `pyproject.toml` and `.github/workflows/test.yml`.
-- `.github/workflows/reusable-*.yml`: **callable** workflows (shared pre-commit) for repos that reference this repository instead of duplicating lint YAML. The **`reusable-` filename prefix** is an org convention for discoverability, not a GitHub requirement — see the **Naming** section in [docs/reusable-workflows.md](docs/reusable-workflows.md).
-- `docs/`: **[development.md](docs/development.md)** (hub), migration guide, versioning, reusable workflows, and style notes (e.g. [`string-enums.md`](docs/string-enums.md)).
+- `copier.yml` + `template/`: **[Copier](https://copier.readthedocs.io/)** template rendered into consumer repos — `.pre-commit-config.yaml`, `baselines/ruff.toml`, `scripts/check.sh`, `.github/workflows/ci.yml` (updated by `copier update`), plus a bootstrap-only `pyproject.toml`.
+- `docs/`: **[development.md](docs/development.md)** (hub), migration guide, versioning, CI contract, and style notes (e.g. [`string-enums.md`](docs/string-enums.md)).
 - `scripts/tests/`: repository checks, including the read-only sync between **`STANDARDS_VERSION`** and every pin carrying the Release Please version marker (see [docs/versioning.md](docs/versioning.md)).
 
 ## Usage Model
@@ -71,30 +72,20 @@ For an existing repository, see [docs/migration-guide.md](docs/migration-guide.m
 
 ## Adoption tiers
 
-Not every Python repo should use the same CI shape. Use these tiers:
+All tiers share the [CI contract](#ci-contract); they differ in what they add to the managed `ci.yml`.
 
-| Tier | Typical repo | Use from this repo | Keep local |
-|------|----------------|-------------------|------------|
-| **A — Library** | Packaged library, multi-OS/Python matrix, `pyproject.toml` dev extras | **Delegated** [`reusable-pre-commit.yml`](.github/workflows/reusable-pre-commit.yml) for lint; **owned** `test.yml` (see [`template/.github/workflows/test.yml`](template/.github/workflows/) + local matrix/coverage) | Thin `lint.yml` caller; full control over test CI |
-| **B — Service / API** | Django/FastAPI apps, Docker, DB, secrets, long integration jobs | [`reusable-pre-commit.yml`](.github/workflows/reusable-pre-commit.yml), pre-commit + policy templates | Full test / deploy workflows in the app repository |
+| Tier | Typical repo | Added locally |
+|------|--------------|---------------|
+| **A — Library** | Packaged library | Usually nothing |
+| **B — Service / API** | Django/FastAPI apps, database, long integration jobs | Environment, testcontainers, extra jobs (migrations, OpenAPI), deploy workflows |
 
-**Pinning:** Consumer workflows should reference a **release tag** such as **`@v5.3.1`** (or a commit SHA), not **`@main`**; `copier update` bumps the template `lint.yml` pin. See [docs/versioning.md](docs/versioning.md). <!-- x-release-please-version -->
+## CI contract
 
-**Example Tier B:** [hear-the-music-tree-api](https://github.com/BehindTheMusicTree/hear-the-music-tree-api) keeps database and containerized pytest in its own workflow and may call **reusable pre-commit** only. See that repo’s `docs/ci/python-project-standards.md`.
-
-## Reusable GitHub Actions
-
-For orgs that keep this repo as the single source of truth, consumer workflows can call:
-
-- `.github/workflows/reusable-pre-commit.yml` — checkout, install, run `pre-commit` (Tier A and Tier B).
-
-There is **no** reusable test matrix; use [`template/.github/workflows/test.yml`](template/.github/workflows/) in the consumer repo and extend it as needed.
-
-See [docs/reusable-workflows.md](docs/reusable-workflows.md) for caller examples and the full input list.
+CI runs `bash scripts/check.sh lint` and `bash scripts/check.sh test` through `python-check.yml`, routes pull requests with `pr-route.yml`, checks coverage with `coverage.yml` and aggregates the result in the `Tests success` gate. See [docs/reusable-workflows.md](docs/reusable-workflows.md).
 
 ## Releases
 
-Versions are **SemVer** (`v1.2.3` tags, `STANDARDS_VERSION` without `v`). [Release Please](https://github.com/googleapis/release-please) opens a release PR from conventional PR titles; merging it updates `STANDARDS_VERSION`, the marked pins and **`CHANGELOG.md`**, then CI creates **`vX.Y.Z`** and publishes the **GitHub Release**. Consumers pin callable workflows to that tag (or a commit SHA), not to `main` long term. See **[docs/versioning.md](docs/versioning.md)**.
+Versions are **SemVer** (`v1.2.3` tags, `STANDARDS_VERSION` without `v`). [Release Please](https://github.com/googleapis/release-please) opens a release PR from conventional PR titles; merging it updates `STANDARDS_VERSION`, the marked pins and **`CHANGELOG.md`**, then CI creates **`vX.Y.Z`** and publishes the **GitHub Release**. Consumers adopt a release with `copier update`. See **[docs/versioning.md](docs/versioning.md)**.
 
 ## Status
 

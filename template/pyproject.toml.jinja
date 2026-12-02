@@ -23,6 +23,7 @@ dev = [
 extend = "baselines/ruff.toml"
 
 [tool.mypy]
+files = ["."]
 python_version = "3.12"
 warn_unused_configs = true
 warn_redundant_casts = true
@@ -32,5 +33,5 @@ disallow_untyped_defs = true
 no_implicit_optional = true
 
 [tool.pytest.ini_options]
-addopts = "-q"
+addopts = "-q --cov --cov-branch --cov-report=xml:coverage.xml"
 testpaths = ["tests"]

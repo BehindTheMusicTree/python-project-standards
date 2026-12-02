@@ -10,10 +10,7 @@ MARKER = "x-release-please-version"
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
 # A missing marker leaves a pin behind on the next release, so the expected count is fixed.
 EXPECTED = {
-    "README.md": 1,
-    "docs/migration-guide.md": 2,
-    "docs/reusable-workflows.md": 3,
-    "template/.github/workflows/{% if reusable_lint %}lint.yml{% endif %}.jinja": 1,
+    "docs/migration-guide.md": 1,
 }
 
 

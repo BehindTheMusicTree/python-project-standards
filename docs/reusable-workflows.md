@@ -1,71 +1,62 @@
-# Reusable GitHub Actions workflows
+# Python CI contract and reusable workflows
 
-This repository publishes **callable** workflows under `.github/workflows/`. Consumer repositories run them with `jobs.<job_id>.uses` so lint logic stays centralized.
+Every Python repository validates through one script, `bash scripts/check.sh [lint|test]`, and runs it in CI through the reusable workflows of [github-workflows](https://github.com/BehindTheMusicTree/github-workflows). This repository publishes no callable workflow of its own: it ships the script and the caller workflow through the Copier template.
 
-## Naming: `reusable-` prefix
+## Table of Contents
 
-**GitHub does not require any filename pattern.** A workflow is reusable because its `on:` block includes `workflow_call`, not because of its name.
+- [The check script](#the-check-script)
+- [The managed ci.yml](#the-managed-ciyml)
+- [Reusable workflows](#reusable-workflows)
+- [Path routing](#path-routing)
+- [Repo-specific needs](#repo-specific-needs)
+- [Required status checks](#required-status-checks)
 
-This repository uses the **`reusable-` prefix** as an **organizational convention**:
+## The check script
 
-- **Clarity:** In `.github/workflows/`, it is obvious which files exist only to be **`uses:`’d** by other repos (or by thin caller workflows here) versus workflows that **trigger on `push` / `pull_request`**.
-- **Discovery:** Contributors and reviewers can grep for `reusable-` when looking for callable entry points.
+| Command | Runs |
+|---------|------|
+| `bash scripts/check.sh` | `uv sync --frozen`, pre-commit on all files, pytest |
+| `bash scripts/check.sh lint` | `uv sync --frozen`, pre-commit on all files |
+| `bash scripts/check.sh test` | `uv sync --frozen`, pytest |
 
-**Alternatives** that are equally valid elsewhere: no prefix with a subfolder (e.g. `.github/workflows/callable/lint.yml`), or another consistent scheme. Pick one convention per repository and stick with it.
+Any other argument exits with status 2. Ruff and mypy are local pre-commit hooks run with `python -m` inside the uv environment, so their versions come from `uv.lock` alone. Pytest runs with `python -P`, and its coverage options live in `[tool.pytest.ini_options] addopts` of `pyproject.toml`.
 
-**Renaming** a published reusable file is a **breaking change** for every consumer `uses:` path; treat renames like API changes (semver major or migration notes).
+## The managed ci.yml
 
-## Requirements
+Copier renders `.github/workflows/ci.yml` and updates it on every `copier update`:
 
-- The consumer repo must be allowed to use workflows from this repository (typically same GitHub organization and org settings that permit reusable workflows).
-- Pin the callee ref (**prefer `@v5.3.1` or a commit SHA**). Avoid `@main` in production CI so standards updates do not surprise you. <!-- x-release-please-version -->
+| Job | Calls | Runs when |
+|-----|-------|-----------|
+| `route` | `pr-route.yml` | always |
+| `lint` | `python-check.yml`, target `lint` | always |
+| `pytest` | `python-check.yml`, target `test` | the route is applicable |
+| `coverage` | `coverage.yml` | the route is applicable |
+| `tests-success` (`Tests success`) | gate over `route`, `pytest`, `coverage` | always |
 
-## Reference workflows
+The `uses:` pins live in the template, so adopters receive new github-workflows versions through `copier update`. Do not bump them by hand.
 
-| File | Purpose |
-|------|---------|
-| [`reusable-pre-commit.yml`](../.github/workflows/reusable-pre-commit.yml) | Checkout, install, run `pre-commit` (Tier A and Tier B). |
+## Reusable workflows
 
-**Tests:** this repository does **not** ship a reusable test matrix. Use [`template/.github/workflows/test.yml`](../template/.github/workflows/) as a starting point in the consumer repo and add `strategy.matrix`, coverage, or service containers locally.
+The inputs are documented in each callee; the ones adopters meet most:
 
-## Example: pre-commit only (Tier B)
+| Workflow | Inputs |
+|----------|--------|
+| [`python-check.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/python-check.yml) | `target` (required, `lint` or `test`), `python-version`, `runs-on`, `pre-install-command`, `env` (`KEY=VALUE` lines), `uv-sync-args`, `coverage-artifact` (`coverage-*`), `timeout-minutes` |
+| [`pr-route.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/pr-route.yml) | `rules-file`, `runs-on`, `timeout-minutes`; output `applicable` |
+| [`coverage.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/coverage.yml) | `line`, `branch`, `patch` (thresholds can only be raised), `report-artifacts`, `base-ref` |
 
-```yaml
-jobs:
-  pre-commit:
-    uses: YOUR_ORG/python-project-standards/.github/workflows/reusable-pre-commit.yml@v5.3.1 # x-release-please-version
-    with:
-      python-version: "3.14"
-      install-command: |
-        python -m pip install --upgrade pip
-        pip install pre-commit==4.5.1
-```
+`python-check.yml` runs `uv sync --locked` followed by `bash scripts/check.sh <target>`.
 
-## Example: pre-commit caller (Tier A `lint.yml`)
+## Path routing
 
-Create `.github/workflows/lint.yml` in the consumer repository:
+`pr-route.yml` reads `.github/pr-route.json` from the pull request base commit, with exactly the string arrays `skip_files`, `skip_prefixes`, `skip_suffixes` and `build_inputs`. `applicable` is `false` only when every changed path is listed as skippable; without the file, or with an invalid one, everything runs. The file belongs to the consumer repository.
 
-```yaml
-name: Lint
+## Repo-specific needs
 
-on:
-  pull_request:
-  push:
-    branches: [main]
+- **Settings of the standard jobs:** pass `env`, `pre-install-command`, `runs-on` or `timeout-minutes` in `ci.yml`. Copier merges local edits with upstream changes, like a git merge. Extras for `uv sync` go through the `uv_sync_args` Copier answer.
+- **Service containers:** `python-check.yml` has no `services:` input. Start databases from the tests with testcontainers.
+- **Extra jobs** (migrations, OpenAPI, performance): add them to `ci.yml` with the same `needs` and `if` as `pytest`, and list them in the `needs` of `tests-success`, which only aggregates the jobs it names.
 
-jobs:
-  lint:
-    uses: YOUR_ORG/python-project-standards/.github/workflows/reusable-pre-commit.yml@v5.3.1 # x-release-please-version
-```
+## Required status checks
 
-Override inputs only when needed (see table below).
-
-## Inputs: `reusable-pre-commit.yml`
-
-| Input | Type | Default | Description |
-|-------|------|---------|-------------|
-| `runs-on` | string | `ubuntu-latest` | Runner label for the job. |
-| `python-version` | string | `3.12` | Python version for `setup-python`. |
-| `pre-install-command` | string | `""` | Optional shell command before install (skipped if empty). |
-| `install-command` | string | `pip`-based editable dev install | Multi-line install script. |
-| `pre-commit-command` | string | `pre-commit run --all-files` | Command to run after install. |
+Require `lint / check` and `Tests success`. `route / route`, `pytest / check` and `coverage / coverage` are covered by the gate: declare them as optional jobs (`route/route`, `pytest/check`, `coverage/coverage`) in the organization's `required-checks.json` in [github-config](https://github.com/BehindTheMusicTree/github-config).

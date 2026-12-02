@@ -24,16 +24,15 @@ This repository is versioned **independently** from consumer repositories. Versi
 
 | Pin style | Use when |
 |-----------|----------|
-| **Version tag** (`@v1.2.3`) | Default for org repos: readable upgrades, matches the `_commit` tag in `.copier-answers.yml`. |
-| **Commit SHA** | Strongest reproducibility and supply-chain hygiene; use for high-assurance CI or temporary pins while validating a fix on `main`. |
+| **Version tag** (`vX.Y.Z`) | Default: `copier update` records it as `_commit` in `.copier-answers.yml`. |
+| **Commit SHA** | Temporary `--vcs-ref` while validating a fix on `main`. |
 
-Avoid long-lived **`@main`** (or other branch refs) in production workflows: standards evolve; branch heads change without a version signal.
+Avoid adopting a branch ref: branch heads change without a version signal.
 
 After each **standards** release, consumer maintainers should:
 
-1. Run **`copier update`** (records the new tag as `_commit` in **`.copier-answers.yml`** and bumps the template `lint.yml` pin).
-2. Update any other **`uses: …/workflow.yml@v…`** to the **same** tag (or chosen SHA).
-3. Read **CHANGELOG.md** and **docs/migration-guide.md** for this repo before bumping **major** versions.
+1. Run **`copier update`**: it records the new tag as `_commit` in **`.copier-answers.yml`** and brings the workflow pins of the managed `ci.yml`.
+2. Read **CHANGELOG.md** and **docs/migration-guide.md** for this repo before bumping **major** versions.
 
 ## Release notes (what to include)
 
@@ -52,7 +51,7 @@ Each GitHub Release (and matching `CHANGELOG.md` section) should make adoption s
 2. Release Please updates `STANDARDS_VERSION`, every pin marked `x-release-please-version` and `CHANGELOG.md` in its release PR. `scripts/tests/test_release_version_sync.py` fails if a marked pin differs or a current-version pin lacks its marker.
 3. CI auto-merges the release PR once the required checks pass, then creates the tag and publishes the GitHub Release from the generated notes. Rerun a failed workflow to recover; an existing release is retained.
 
-**Version markers:** the Release Please Generic updater replaces the first SemVer of each marked line. Mark only the line holding the standards pin: `<!-- x-release-please-version -->` at the end of a prose line, ` # x-release-please-version` on a pin or `copier copy --vcs-ref` line in a copyable YAML or shell example, and `{# x-release-please-version #}` directly after the template pin so the rendered workflow carries no comment or trailing space.
+**Version markers:** the Release Please Generic updater replaces the first SemVer of each marked line. Mark only the line holding the standards pin: `<!-- x-release-please-version -->` at the end of a prose line, ` # x-release-please-version` on a `copier copy --vcs-ref` line in a copyable shell example.
 
 **Frequency:** Every merged `feat:`/`fix:` PR releases; title doc-only fixes `docs:` so they ride the next release.
 

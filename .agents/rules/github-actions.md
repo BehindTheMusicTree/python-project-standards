@@ -1,15 +1,16 @@
 # Review: GitHub Actions
 
-## Callable workflows (this repository)
+## Workflows of this repository
 
-- Files under **`.github/workflows/`** that define **`on: workflow_call`** are **reusable entry points**. This repo uses the **`reusable-` filename prefix** as an org convention for discoverability (see `docs/reusable-workflows.md`). Renaming a published reusable file is a **breaking change** for every consumer `uses:` path.
+- This repository publishes **no callable workflow**: Python CI callees live in github-workflows (see `docs/reusable-workflows.md`).
 - **`release-tag.yml`** runs on pushes to `main`. On a version bump, its shared workflow creates the tag and publishes the GitHub Release. The calling job grants `contents: write` for publication. Its `release-please` job opens and maintains the release PR from conventional PR titles. See **`docs/versioning.md`**.
-- **`reusable-pre-commit.yml`** should remain a thin, predictable pipeline: checkout → setup Python (with pip cache) → optional pre-install → install → `pre-commit run --all-files` (or overridden command). Avoid surprising side effects in defaults; document new **`inputs`** in `docs/reusable-workflows.md` and **`CHANGELOG.md`** when behavior or contract changes.
 
-## Template caller workflows (`template/.github/workflows/`)
+## Template caller workflow (`template/.github/workflows/ci.yml.jinja`)
 
-- **`lint.yml`** is the **Tier A** pattern: a single job that **`uses:`** the org reusable workflow with a **pinned ref**. Its pin carries the `x-release-please-version` marker so release preparation bumps it with `STANDARDS_VERSION`, and it reaches consumers via `copier update`.
-- **`test.yml`** is a **starter only** for consumer repos. This standards repo does **not** ship a reusable test matrix. Reviews should resist moving project-specific test logic here unless the README and docs explicitly expand that scope.
+- Managed by Copier and **public API**: job ids decide the required check contexts of every adopter, so renaming one is a breaking change.
+- Every `uses:` of github-workflows is pinned to the same ref, bumped here and delivered by `copier update`.
+- The `Tests success` program must stay identical to the scoped gate accepted by github-config `scripts/check-required-gates.sh`.
+- Test logic stays in `scripts/check.sh`; do not add project-specific steps to the template.
 
 ## Review checklist
 
