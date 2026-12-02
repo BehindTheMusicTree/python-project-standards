@@ -42,6 +42,8 @@ Questions (`copier.yml`):
 
 Commit **`.copier-answers.yml`**: it records the adopted release (`_commit`) and answers so later updates know what to merge.
 
+A repo that already has its own `scripts/check.sh` gets a Copier conflict on the first update: reconcile it with the template version.
+
 ## 2. Install and validate
 
 ```bash

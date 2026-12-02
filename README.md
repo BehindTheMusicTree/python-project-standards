@@ -64,6 +64,7 @@ Portable agent guidance is an optional Copier bootstrap; see [development guidan
 uv tool install copier==9.18.2
 copier copy gh:BehindTheMusicTree/python-project-standards /path/to/repo   # new repo
 copier update                                                             # later, from the repo root
+uv lock && bash scripts/check.sh                                          # new repo: lock once, then validate
 ```
 
 For an existing repository, see [docs/migration-guide.md](docs/migration-guide.md). Keep **`[tool.ruff] extend = "baselines/ruff.toml"`** in `pyproject.toml`; shared rule changes arrive through `copier update`.

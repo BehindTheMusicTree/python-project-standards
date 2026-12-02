@@ -12,6 +12,8 @@ copier copy --defaults --data package_name=demo "$tmp/source" "$tmp/default" >/d
 grep -qx 'uv sync --frozen' "$tmp/default/scripts/check.sh"
 copier copy --defaults --data package_name=demo --data 'uv_sync_args=--extra processing' "$tmp/source" "$tmp/extra" >/dev/null
 [[ -x "$tmp/extra/scripts/check.sh" ]]
+actionlint "$tmp/extra/.github/workflows/test.yml" "$tmp/extra/.github/workflows/lint.yml"
+grep -q -- 'uv sync --frozen --extra processing' "$tmp/extra/.github/workflows/lint.yml"
 grep -qx 'uv sync --frozen --extra processing' "$tmp/extra/scripts/check.sh"
 copier copy --defaults --data package_name=demo --data agent_guidance=true "$tmp/source" "$tmp/enabled" >/dev/null
 [[ -f "$tmp/enabled/AGENTS.md" && -f "$tmp/enabled/CLAUDE.md" ]]
