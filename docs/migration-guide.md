@@ -4,24 +4,20 @@ For a map of all org Python standards docs, start with **[development.md](develo
 
 Use this guide to adopt the baseline in an existing repository.
 
-## Copier template versus reusable workflows
+## Table of Contents
 
-| Artifact | What it is | When to use |
-|----------|------------|-------------|
-| [`template/`](../template/) + [`copier.yml`](../copier.yml) | **[Copier](https://copier.readthedocs.io/)** template: `.pre-commit-config.yaml`, `baselines/ruff.toml`, `lint.yml`, starter `pyproject.toml` / `test.yml` | Every consumer; `copier update` merges new releases into the repo while keeping local edits |
-| `.github/workflows/reusable-*.yml` | **Callable** workflows in `python-project-standards` | Repos that call `uses: org/python-project-standards/.github/workflows/....yml@ref` and pass `with:` inputs |
+- [What the template manages](#what-the-template-manages)
+- [1. Adopt the template](#1-adopt-the-template)
+- [2. Install and validate](#2-install-and-validate)
+- [3. Add project-specific overrides](#3-add-project-specific-overrides)
+- [4. Update to a new release](#4-update-to-a-new-release)
+- [5. Migrating from v5 to v6 (single CI contract)](#5-migrating-from-v5-to-v6-single-ci-contract)
+- [6. Migrating from v4 (copied templates) to v5 (Copier)](#6-migrating-from-v4-copied-templates-to-v5-copier)
+- [Optional agent guidance](#optional-agent-guidance)
 
-Reusable workflows are resolved **at CI runtime** from this repository. Template files are rendered into the consumer and updated with **`copier update`** (3-way merge against the previously adopted release).
+## What the template manages
 
-## Pinning callee refs
-
-Prefer a **release tag** or **commit SHA**, not `main`:
-
-```yaml
-uses: BehindTheMusicTree/python-project-standards/.github/workflows/reusable-pre-commit.yml@v5.3.1 # x-release-please-version
-```
-
-The template’s `lint.yml` carries this pin, so `copier update` bumps it. Repos with their own caller workflow (`reusable_lint: false`) bump the pin by hand. See [versioning.md](versioning.md).
+[`template/`](../template/) and [`copier.yml`](../copier.yml) form a **[Copier](https://copier.readthedocs.io/)** template: `.pre-commit-config.yaml`, `baselines/ruff.toml`, `scripts/check.sh`, `.github/workflows/ci.yml` and a starter `pyproject.toml`. `copier update` merges new releases into the repo while keeping local edits (3-way merge against the previously adopted release). CI runs through reusable workflows of github-workflows; see [reusable-workflows.md](reusable-workflows.md).
 
 ## 1. Adopt the template
 
@@ -35,24 +31,22 @@ git add -p   # keep repo-specific hooks and settings the template overwrote
 Questions (`copier.yml`):
 
 - **`package_name`** — `[project] name` in the starter `pyproject.toml`.
-- **`reusable_lint`** — `true` renders `.github/workflows/lint.yml` delegating to [reusable-pre-commit.yml](../.github/workflows/reusable-pre-commit.yml); `false` when the repo already runs pre-commit in its own workflow (e.g. Tier B services).
-- **`test_workflow`** — `true` renders a starter `.github/workflows/test.yml`; `false` when tests run in a differently named workflow (otherwise `copier update` re-creates the deleted file).
+- **`agent_guidance`** — see [Optional agent guidance](#optional-agent-guidance).
+- **`uv_sync_args`** — extra `uv sync` arguments for `scripts/check.sh` and `ci.yml` (for example `--extra processing`).
 
-`pyproject.toml` and `.github/workflows/test.yml` are **bootstrap-only** (`_skip_if_exists`): rendered for new repos, never touched in existing ones. Move dev tools into `[dependency-groups] dev` (PEP 735) and merge relevant sections from [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja) by hand (metadata, dependencies, **`[tool.mypy]`**, pytest). Tests stay in the consumer repo; there is no org reusable test workflow (see [reusable-workflows.md](reusable-workflows.md)).
+`pyproject.toml` is **bootstrap-only** (`_skip_if_exists`): rendered for new repos, never touched in existing ones. Move dev tools into `[dependency-groups] dev` (PEP 735) and merge relevant sections from [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja) by hand (metadata, dependencies, **`[tool.mypy]`**, pytest).
 
 Commit **`.copier-answers.yml`**: it records the adopted release (`_commit`) and answers so later updates know what to merge.
 
-A repo that already has its own `scripts/check.sh` gets a Copier conflict on the first update: reconcile it with the template version.
+A repo that already has its own `scripts/check.sh` or `.github/workflows/ci.yml` gets a Copier conflict on adoption: reconcile it with the template version.
 
 ### First-adoption checklist
 
 For a repo without `.copier-answers.yml`, `scripts/check.sh` only passes once the repo satisfies this contract:
 
-- `pre-commit`, `ruff`, `mypy` and `pytest` are in `[dependency-groups] dev`. `check.sh` runs them with `python -m` inside the uv environment, so a globally installed binary never satisfies it, and it stops with a hint when `pre-commit` is missing.
-- `pyproject.toml` has `[tool.ruff] extend = "baselines/ruff.toml"` without its own `line-length` or `select`, and a `[tool.mypy]` section copied from [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja).
-- The ruff and mypy versions in `.pre-commit-config.yaml` match the ones in `uv.lock`.
-- `reusable_lint: false` when CI already runs `bash scripts/check.sh`, so the template does not add a second lint job.
-- `test_workflow: false` when tests run in another workflow. Do not rerun pytest in a separate job without a reason, because `check.sh` already runs it.
+- `pre-commit`, `ruff`, `mypy`, `pytest` and `pytest-cov` are in `[dependency-groups] dev`. `check.sh` runs them with `python -m` inside the uv environment, so a globally installed binary never satisfies it, and it stops with a hint when `pre-commit` is missing.
+- `pyproject.toml` has `[tool.ruff] extend = "baselines/ruff.toml"` without its own `line-length` or `select`, and the `[tool.mypy]`, `[tool.coverage.run]`, `[tool.coverage.report]` and `[tool.pytest.ini_options]` sections of [`template/pyproject.toml.jinja`](../template/pyproject.toml.jinja), including `files`, the coverage `source` (a single root, see the comment there) and the coverage `addopts`.
+- Existing lint and test workflows are removed, or reduced to jobs `ci.yml` does not cover.
 
 ## 2. Install and validate
 
@@ -73,12 +67,26 @@ pre-commit install
 
 ```bash
 copier update            # latest tag; or --vcs-ref vX.Y.Z
-pre-commit run --all-files
+bash scripts/check.sh
 ```
 
 Resolve any conflicts like a git merge and commit the result together with the updated `.copier-answers.yml`.
 
-## 5. Migrating from v4 (copied templates) to v5 (Copier)
+## 5. Migrating from v5 to v6 (single CI contract)
+
+v6 replaces `lint.yml`, `test.yml` and this repository's `reusable-pre-commit.yml` with one managed `ci.yml`; the `reusable_lint` and `test_workflow` questions are gone.
+
+1. Note what `.github/workflows/lint.yml` and `test.yml` do locally. `copier update` **deletes both, including local edits**, without a conflict.
+2. Run `copier update`, then port those local needs into `ci.yml` (see [Repo-specific needs](reusable-workflows.md#repo-specific-needs)). Replace `services:` containers with testcontainers.
+3. Delete any other workflow calling `reusable-pre-commit.yml` or duplicating the lint and test jobs.
+4. `pyproject.toml` is not updated by Copier: add `[tool.mypy] files = ["."]` (or your paths), the coverage `addopts` (`--cov --cov-branch --cov-report=xml:coverage.xml`), `[tool.coverage.run] source` set to a single root holding your packages (`src`, or `.` with `omit = [".venv/*", "tests/*"]` plus any tooling directory; without it, files no test imports are not measured), `[tool.coverage.report] include_namespace_packages = true` and `pytest-cov` in the dev group. Do not list several roots: `coverage.yml` merges same-named files across them.
+5. In `.pre-commit-config.yaml`, keep the local ruff and mypy hooks; their versions now come from `uv.lock`.
+6. Check that `uv.lock` is current, then run `bash scripts/check.sh`. Tests now run with `python -P`, which keeps the repository root off `sys.path`: if imports fail with `ModuleNotFoundError`, install the package (a `src/` layout with `[build-system]`), or declare the needed directories in `[tool.pytest.ini_options] pythonpath` (the simpler fix for a flat layout).
+7. Update the required status checks: `lint / check` replaces the former lint context and `Tests success` the test contexts (see [Required status checks](reusable-workflows.md#required-status-checks)).
+
+Coverage now applies the organization standard of `coverage.yml` to the pull request.
+
+## 6. Migrating from v4 (copied templates) to v5 (Copier)
 
 v5 removes the copy-and-verify machinery. In each consumer:
 
@@ -86,17 +94,6 @@ v5 removes the copy-and-verify machinery. In each consumer:
 2. Delete **`STANDARDS_VERSION`** (replaced by `_commit` in `.copier-answers.yml`), **`scripts/verify-standards.sh`**, **`scripts/check_lint_baseline.py`**, **`baselines/DIGESTS`** and **`baselines/expected-mypy.json`**.
 3. Remove the **`verify-python-project-standards`** hook from `.pre-commit-config.yaml`.
 4. Agent/editor rules are no longer distributed (`templates/cursor-rules/` is gone); rules each repo already copied are now owned by that repo.
-
-## 6. Migrating off `reusable-test-matrix.yml` (standards v2.x → v3+)
-
-**`reusable-test-matrix.yml` was removed in v3.0.0.** Consumers that called it should either:
-
-- Stay on **`@v2.3.0`** (or another **v2.x** tag) until they replace the call, or
-- Remove the `uses: …/reusable-test-matrix.yml@…` job and implement tests locally (start from [`template/.github/workflows/test.yml`](../template/.github/workflows/), add `strategy.matrix`, `pytest --cov`, etc., as needed).
-
-## 7. Tier B (API / service)
-
-Keep Docker, databases, and secrets in local workflows; call [reusable-pre-commit.yml](../.github/workflows/reusable-pre-commit.yml) for shared pre-commit in CI only, or answer `reusable_lint: false` and run pre-commit inline.
 
 ## Optional agent guidance
 

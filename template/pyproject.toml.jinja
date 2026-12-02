@@ -23,6 +23,7 @@ dev = [
 extend = "baselines/ruff.toml"
 
 [tool.mypy]
+files = ["."]
 python_version = "3.12"
 warn_unused_configs = true
 warn_redundant_casts = true
@@ -31,6 +32,15 @@ strict_equality = true
 disallow_untyped_defs = true
 no_implicit_optional = true
 
+[tool.coverage.run]
+# Measures source files no test imports. Keep a single root: coverage.yml cannot tell apart
+# same-named files from several roots. Without src/, use "." with
+# omit = [".venv/*", "tests/*"] (plus any tooling directory).
+source = ["src"]
+
+[tool.coverage.report]
+include_namespace_packages = true
+
 [tool.pytest.ini_options]
-addopts = "-q"
+addopts = "-q --cov --cov-branch --cov-report=xml:coverage.xml"
 testpaths = ["tests"]

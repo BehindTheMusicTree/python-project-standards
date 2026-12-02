@@ -1,0 +1,53 @@
+# Managed by Copier: `copier update` bumps the pins and merges upstream changes with local edits.
+# Add repo-specific jobs in this file: `Tests success` only aggregates the jobs listed in its `needs`.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-{% raw %}${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}{% endraw %}
+  cancel-in-progress: {% raw %}${{ github.event_name == 'pull_request' }}{% endraw %}
+
+jobs:
+  route:
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@00092729e18625c0a305c96ec35d0247fdc78868
+
+  lint:
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    with:
+      target: lint{% if uv_sync_args %}
+      uv-sync-args: {{ uv_sync_args | tojson }}{% endif %}
+
+  pytest:
+    needs: [route]
+    if: needs.route.outputs.applicable == 'true'
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    with:
+      target: test
+      coverage-artifact: coverage-pytest{% if uv_sync_args %}
+      uv-sync-args: {{ uv_sync_args | tojson }}{% endif %}
+
+  # Repo-specific jobs go here, with the same `needs` and `if` as pytest.
+
+  coverage:
+    needs: [route, pytest]
+    if: needs.route.outputs.applicable == 'true'
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@00092729e18625c0a305c96ec35d0247fdc78868
+
+  tests-success:
+    name: Tests success
+    if: always()
+    needs: [route, pytest, coverage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: {% raw %}${{ toJSON(needs) }}{% endraw %}
+        run: |
+          jq -e --arg scope route '.[$scope] as $s | del(.[$scope]) as $rest | $s.result == "success" and ($rest | length) > 0 and (if $s.outputs.applicable == "true" then all($rest[]; .result == "success") elif $s.outputs.applicable == "false" then all($rest[]; .result == "skipped") else false end)' <<<"$NEEDS"
