@@ -48,14 +48,10 @@ actionlint "$tmp/extra/.github/workflows/ci.yml"
 [[ "$(grep -c 'uv-sync-args: "--extra processing"' "$tmp/extra/.github/workflows/ci.yml")" == 2 ]]
 grep -qx 'uv sync --frozen --extra processing' "$tmp/extra/scripts/check.sh"
 copier copy --defaults --trust --data package_name=demo --data agent_guidance=true "$tmp/source" "$tmp/enabled" >/dev/null
-[[ -f "$tmp/enabled/AGENTS.md" && -f "$tmp/enabled/CLAUDE.md" ]]
-python3 "$1" "$tmp/enabled"
-actionlint "$tmp/enabled/.github/workflows/agent-drift.yml"
-mkdir -p "$tmp/existing/.github/workflows"
+[[ -f "$tmp/enabled/AGENTS.md" ]]
+[[ ! -e "$tmp/enabled/CLAUDE.md" && ! -e "$tmp/enabled/.claude" ]]
+[[ ! -e "$tmp/enabled/.github/workflows/agent-drift.yml" ]]
+mkdir "$tmp/existing"
 printf 'existing agents\n' > "$tmp/existing/AGENTS.md"
-printf 'existing claude\n' > "$tmp/existing/CLAUDE.md"
-printf 'existing workflow\n' > "$tmp/existing/.github/workflows/agent-drift.yml"
 copier copy --defaults --trust --overwrite --data package_name=demo --data agent_guidance=true "$tmp/source" "$tmp/existing" >/dev/null
 [[ "$(cat "$tmp/existing/AGENTS.md")" == 'existing agents' ]]
-[[ "$(cat "$tmp/existing/CLAUDE.md")" == 'existing claude' ]]
-[[ "$(cat "$tmp/existing/.github/workflows/agent-drift.yml")" == 'existing workflow' ]]
