@@ -4,6 +4,17 @@ All notable changes to this standards repository will be documented in this file
 
 Release Please generates versioned entries from conventional PR titles; earlier entries were written by hand.
 
+## [7.0.0](https://github.com/BehindTheMusicTree/python-project-standards/compare/v6.0.1...v7.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **template:** stop generating CLAUDE.md and agent-drift ([#43](https://github.com/BehindTheMusicTree/python-project-standards/issues/43))
+
+### Features
+
+* **template:** stop generating CLAUDE.md and agent-drift ([#43](https://github.com/BehindTheMusicTree/python-project-standards/issues/43)) ([0244927](https://github.com/BehindTheMusicTree/python-project-standards/commit/02449270c5b365d718598e279b74d4cdad63f09b))
+
 ## [6.0.1](https://github.com/BehindTheMusicTree/python-project-standards/compare/v6.0.0...v6.0.1) (2026-12-02)
 
 
