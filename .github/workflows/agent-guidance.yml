@@ -12,12 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
-        with:
-          repository: BehindTheMusicTree/agent-config-public
-          ref: a25ef3dcb66af97582df1c7d9419c1770046d67b
-          path: .agent-config-engine
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -27,11 +21,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/agent-tools"
           curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.11/actionlint_1.7.11_linux_amd64.tar.gz | tar xz -C "$RUNNER_TEMP/agent-tools" actionlint
           echo "$RUNNER_TEMP/agent-tools" >> "$GITHUB_PATH"
-      - name: Check repository adapters
-        run: |
-          python3 .agent-config-engine/scripts/render-project-rules.py .
-          python3 .agent-config-engine/scripts/check-project-agents.py .
       - name: Check release version markers
         run: python3 -m unittest discover -s scripts/tests -p "test_release_*.py"
       - name: Verify rendered consumer templates
-        run: bash scripts/tests/agent-template.sh "$GITHUB_WORKSPACE/.agent-config-engine/scripts/check-project-agents.py"
+        run: bash scripts/tests/agent-template.sh

@@ -14,8 +14,6 @@ _tasks:
 _skip_if_exists:
   - pyproject.toml
   - AGENTS.md
-  - CLAUDE.md
-  - .github/workflows/agent-drift.yml
 
 package_name:
   type: str
@@ -35,7 +33,7 @@ package_module:
 agent_guidance:
   type: bool
   default: false
-  help: Add starter agent guidance and a pinned agent drift workflow (existing files are preserved)
+  help: Add a starter AGENTS.md (an existing one is preserved)
 
 uv_sync_args:
   type: str

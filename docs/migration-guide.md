@@ -97,4 +97,6 @@ v5 removes the copy-and-verify machinery. In each consumer:
 
 ## Optional agent guidance
 
-Set Copier answer `agent_guidance` to `true` to create project-owned starter guidance and a pinned drift-check workflow. Existing `AGENTS.md`, `CLAUDE.md`, and agent drift workflow files are preserved; reconcile their contents with the agent-config contract before enabling the check. The default is `false` for existing and new consumers.
+Set Copier answer `agent_guidance` to `true` to create a project-owned starter `AGENTS.md`; an existing one is preserved. The default is `false` for existing and new consumers.
+
+The template no longer generates `CLAUDE.md` or the `agent-drift` workflow. Delete both from a repository that adopted them, along with `.claude/`, and keep instructions in `AGENTS.md`.
