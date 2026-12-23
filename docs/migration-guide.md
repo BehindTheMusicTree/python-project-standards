@@ -99,4 +99,4 @@ v5 removes the copy-and-verify machinery. In each consumer:
 
 Set Copier answer `agent_guidance` to `true` to create a project-owned starter `AGENTS.md`; an existing one is preserved. The default is `false` for existing and new consumers.
 
-The template no longer generates `CLAUDE.md` or the `agent-drift` workflow. Delete both from a repository that adopted them, along with `.claude/`, and keep instructions in `AGENTS.md`.
+The template no longer generates `CLAUDE.md` or the `agent-drift` workflow. With `agent_guidance: true`, `copier update` **deletes both, including local edits**, without a conflict: move any instructions from `CLAUDE.md` to `AGENTS.md` first. With `false`, files you added yourself are kept: delete them by hand. Copier never touches `.claude/`; delete it too once its instructions are in `AGENTS.md`.
