@@ -49,7 +49,7 @@ The inputs are documented in each callee; the ones adopters meet most:
 
 ## Path routing
 
-`pr-route.yml` reads `.github/pr-route.json` from the pull request base commit, with exactly the string arrays `skip_files`, `skip_prefixes`, `skip_suffixes` and `build_inputs`. `applicable` is `false` only when every changed path is listed as skippable; without the file, or with an invalid one, everything runs. Any symlink or submodule change also runs everything. The file belongs to the consumer repository.
+`pr-route.yml` reads `.github/pr-route.json` from the pull request base commit, with exactly the string arrays `skip_files`, `skip_prefixes`, `skip_suffixes` and `build_inputs`. `applicable` is `false` only when every changed path is listed as skippable; without the file, or with an invalid one, everything runs. Any symlink or submodule change also runs everything, as does a change to the target of a tracked symlink that the routed jobs may read, including a build input beneath a skippable link. The file belongs to the consumer repository.
 
 ## Repo-specific needs
 
