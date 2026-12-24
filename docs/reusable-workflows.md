@@ -42,14 +42,14 @@ The inputs are documented in each callee; the ones adopters meet most:
 | Workflow | Inputs |
 |----------|--------|
 | [`python-check.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/python-check.yml) | `target` (required, `lint` or `test`), `python-version`, `runs-on`, `pre-install-command`, `env` (`KEY=VALUE` lines), `uv-sync-args`, `coverage-artifact` (`coverage-*`), `timeout-minutes` |
-| [`pr-route.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/pr-route.yml) | `rules-file`, `runs-on`, `timeout-minutes`; output `applicable` |
+| [`pr-route.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/pr-route.yml) | `rules-file`, `runs-on`; output `applicable` |
 | [`coverage.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/coverage.yml) | `line`, `branch`, `patch` (thresholds can only be raised), `report-artifacts`, `base-ref` |
 
 `python-check.yml` runs `uv sync --locked` followed by `bash scripts/check.sh <target>`.
 
 ## Path routing
 
-`pr-route.yml` reads `.github/pr-route.json` from the pull request base commit, with exactly the string arrays `skip_files`, `skip_prefixes`, `skip_suffixes` and `build_inputs`. `applicable` is `false` only when every changed path is listed as skippable; without the file, or with an invalid one, everything runs. The file belongs to the consumer repository.
+`pr-route.yml` reads `.github/pr-route.json` from the pull request base commit, with exactly the string arrays `skip_files`, `skip_prefixes`, `skip_suffixes` and `build_inputs`. `applicable` is `false` only when every changed path is listed as skippable; without the file, or with an invalid one, everything runs. Any symlink or submodule change also runs everything. The file belongs to the consumer repository.
 
 ## Repo-specific needs
 
