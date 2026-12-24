@@ -4,6 +4,13 @@ All notable changes to this standards repository will be documented in this file
 
 Release Please generates versioned entries from conventional PR titles; earlier entries were written by hand.
 
+## [7.0.2](https://github.com/BehindTheMusicTree/python-project-standards/compare/v7.0.1...v7.0.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **template:** pin pr-route.yml to v7.0.3 ([#48](https://github.com/BehindTheMusicTree/python-project-standards/issues/48)) ([d276ee8](https://github.com/BehindTheMusicTree/python-project-standards/commit/d276ee8659cace63029ff16f36973a288e30e97c))
+
 ## [7.0.1](https://github.com/BehindTheMusicTree/python-project-standards/compare/v7.0.0...v7.0.1) (2026-12-24)
 
 
