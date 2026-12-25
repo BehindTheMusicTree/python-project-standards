@@ -19,7 +19,7 @@ jobs:
     uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@67341094a1f298a4f95da7b6ec695a56239bff75 # v7.0.3
 
   lint:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@67341094a1f298a4f95da7b6ec695a56239bff75 # v7.0.3
     with:
       target: lint{% if uv_sync_args %}
       uv-sync-args: {{ uv_sync_args | tojson }}{% endif %}
@@ -27,7 +27,7 @@ jobs:
   pytest:
     needs: [route]
     if: needs.route.outputs.applicable == 'true'
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@67341094a1f298a4f95da7b6ec695a56239bff75 # v7.0.3
     with:
       target: test
       coverage-artifact: coverage-pytest{% if uv_sync_args %}
@@ -38,7 +38,7 @@ jobs:
   coverage:
     needs: [route, pytest]
     if: needs.route.outputs.applicable == 'true'
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@67341094a1f298a4f95da7b6ec695a56239bff75 # v7.0.3
 
   tests-success:
     name: Tests success

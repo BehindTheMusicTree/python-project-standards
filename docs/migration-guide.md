@@ -11,8 +11,9 @@ Use this guide to adopt the baseline in an existing repository.
 - [2. Install and validate](#2-install-and-validate)
 - [3. Add project-specific overrides](#3-add-project-specific-overrides)
 - [4. Update to a new release](#4-update-to-a-new-release)
-- [5. Migrating from v5 to v6 (single CI contract)](#5-migrating-from-v5-to-v6-single-ci-contract)
-- [6. Migrating from v4 (copied templates) to v5 (Copier)](#6-migrating-from-v4-copied-templates-to-v5-copier)
+- [5. Migrating from v7 to v8 (fixed check timeout)](#5-migrating-from-v7-to-v8-fixed-check-timeout)
+- [6. Migrating from v5 to v6 (single CI contract)](#6-migrating-from-v5-to-v6-single-ci-contract)
+- [7. Migrating from v4 (copied templates) to v5 (Copier)](#7-migrating-from-v4-copied-templates-to-v5-copier)
 - [Optional agent guidance](#optional-agent-guidance)
 
 ## What the template manages
@@ -72,7 +73,14 @@ bash scripts/check.sh
 
 Resolve any conflicts like a git merge and commit the result together with the updated `.copier-answers.yml`.
 
-## 5. Migrating from v5 to v6 (single CI contract)
+## 5. Migrating from v7 to v8 (fixed check timeout)
+
+v8 pins every github-workflows call of `ci.yml` to v7.0.3, whose `python-check.yml` no longer has a `timeout-minutes` input: each check job is limited to 15 minutes.
+
+1. Remove `timeout-minutes` from every `python-check.yml` call in your workflows, before or with the update. A caller still passing it has an invalid workflow.
+2. Run `copier update`. If you edited a github-workflows pin by hand, resolve the conflict to the template's ref.
+
+## 6. Migrating from v5 to v6 (single CI contract)
 
 v6 replaces `lint.yml`, `test.yml` and this repository's `reusable-pre-commit.yml` with one managed `ci.yml`; the `reusable_lint` and `test_workflow` questions are gone.
 
@@ -86,7 +94,7 @@ v6 replaces `lint.yml`, `test.yml` and this repository's `reusable-pre-commit.ym
 
 Coverage now applies the organization standard of `coverage.yml` to the pull request.
 
-## 6. Migrating from v4 (copied templates) to v5 (Copier)
+## 7. Migrating from v4 (copied templates) to v5 (Copier)
 
 v5 removes the copy-and-verify machinery. In each consumer:
 

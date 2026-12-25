@@ -41,11 +41,11 @@ The inputs are documented in each callee; the ones adopters meet most:
 
 | Workflow | Inputs |
 |----------|--------|
-| [`python-check.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/python-check.yml) | `target` (required, `lint` or `test`), `python-version`, `runs-on`, `pre-install-command`, `env` (`KEY=VALUE` lines), `uv-sync-args`, `coverage-artifact` (`coverage-*`), `timeout-minutes` |
+| [`python-check.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/python-check.yml) | `target` (required, `lint` or `test`), `python-version`, `runs-on`, `pre-install-command`, `env` (`KEY=VALUE` lines), `uv-sync-args`, `coverage-artifact` (`coverage-*`), `ref` (commit to check), `dockerhub-login` (needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets) |
 | [`pr-route.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/pr-route.yml) | `rules-file`, `runs-on`; output `applicable` |
 | [`coverage.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/coverage.yml) | `line`, `branch`, `patch` (thresholds can only be raised), `report-artifacts`, `base-ref` |
 
-`python-check.yml` runs `uv sync --locked` followed by `bash scripts/check.sh <target>`.
+`python-check.yml` runs `uv sync --locked` followed by `bash scripts/check.sh <target>`, with a fixed 15-minute job timeout.
 
 ## Path routing
 
@@ -53,7 +53,7 @@ The inputs are documented in each callee; the ones adopters meet most:
 
 ## Repo-specific needs
 
-- **Settings of the standard jobs:** pass `env`, `pre-install-command`, `runs-on` or `timeout-minutes` in `ci.yml`. Copier merges local edits with upstream changes, like a git merge. Extras for `uv sync` go through the `uv_sync_args` Copier answer.
+- **Settings of the standard jobs:** pass `env`, `pre-install-command` or `runs-on` in `ci.yml`. Copier merges local edits with upstream changes, like a git merge. Extras for `uv sync` go through the `uv_sync_args` Copier answer.
 - **Service containers:** `python-check.yml` has no `services:` input. Start databases from the tests with testcontainers.
 - **Extra jobs** (migrations, OpenAPI, performance): add them to `ci.yml` with the same `needs` and `if` as `pytest`, and list them in the `needs` of `tests-success`, which only aggregates the jobs it names.
 
