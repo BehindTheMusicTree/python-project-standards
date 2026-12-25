@@ -21,7 +21,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/agent-tools"
           curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.11/actionlint_1.7.11_linux_amd64.tar.gz | tar xz -C "$RUNNER_TEMP/agent-tools" actionlint
           echo "$RUNNER_TEMP/agent-tools" >> "$GITHUB_PATH"
-      - name: Check release version markers
-        run: python3 -m unittest discover -s scripts/tests -p "test_release_*.py"
+      - name: Check release version markers and template pins
+        run: python3 -m unittest discover -s scripts/tests -p "test_*.py"
       - name: Verify rendered consumer templates
         run: bash scripts/tests/agent-template.sh
