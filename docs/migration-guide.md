@@ -75,7 +75,7 @@ Resolve any conflicts like a git merge and commit the result together with the u
 
 ## 5. Migrating from v7 to v8 (fixed check timeout)
 
-v8 pins every github-workflows call of `ci.yml` to v7.0.3, whose `python-check.yml` no longer has a `timeout-minutes` input: each check job is limited to 15 minutes.
+v8 moves every github-workflows call of `ci.yml` to v7, whose `python-check.yml` no longer has a `timeout-minutes` input: each check job has a fixed timeout (15 minutes in v8.0.0, 20 from v8.0.1).
 
 1. Remove `timeout-minutes` from every `python-check.yml` call in your workflows, before or with the update. A caller still passing it has an invalid workflow.
 2. Run `copier update`. If you edited a github-workflows pin by hand, resolve the conflict to the template's ref.
