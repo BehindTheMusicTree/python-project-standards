@@ -4,6 +4,13 @@ All notable changes to this standards repository will be documented in this file
 
 Release Please generates versioned entries from conventional PR titles; earlier entries were written by hand.
 
+## [8.0.1](https://github.com/BehindTheMusicTree/python-project-standards/compare/v8.0.0...v8.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **template:** pin every github-workflows call to v7.0.4 ([#53](https://github.com/BehindTheMusicTree/python-project-standards/issues/53)) ([e9b3cb3](https://github.com/BehindTheMusicTree/python-project-standards/commit/e9b3cb3518366f90667257c26128aa52c16200d2))
+
 ## [8.0.0](https://github.com/BehindTheMusicTree/python-project-standards/compare/v7.0.2...v8.0.0) (2026-12-25)
 
 

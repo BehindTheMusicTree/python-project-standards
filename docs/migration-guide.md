@@ -25,7 +25,7 @@ Use this guide to adopt the baseline in an existing repository.
 Install Copier with an exact pin (for example `uv tool install copier==9.18.2`), then from the repository root:
 
 ```bash
-copier copy --trust --vcs-ref v8.0.0 gh:BehindTheMusicTree/python-project-standards . --overwrite # x-release-please-version
+copier copy --trust --vcs-ref v8.0.1 gh:BehindTheMusicTree/python-project-standards . --overwrite # x-release-please-version
 git add -p   # keep repo-specific hooks and settings the template overwrote
 ```
 
