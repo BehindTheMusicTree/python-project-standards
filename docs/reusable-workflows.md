@@ -45,7 +45,7 @@ The inputs are documented in each callee; the ones adopters meet most:
 | [`pr-route.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/pr-route.yml) | `rules-file`, `runs-on`; output `applicable` |
 | [`coverage.yml`](https://github.com/BehindTheMusicTree/github-workflows/blob/main/.github/workflows/coverage.yml) | `line`, `branch`, `patch` (thresholds can only be raised), `report-artifacts`, `base-ref` |
 
-`python-check.yml` runs `uv sync --locked` followed by `bash scripts/check.sh <target>`, with a fixed 15-minute job timeout.
+`python-check.yml` runs `uv sync --locked` followed by `bash scripts/check.sh <target>`, with a fixed 20-minute job timeout.
 
 ## Path routing
 
